@@ -40,8 +40,43 @@ class MainController extends Controller
         dd($quiz);
     }
 
-    private function prepareQuiz($total_questions) {
+    private function prepareQuiz($total_questions): Array {
         // prepare the quiz structure
-        echo 'ok';
+        $questions = [];
+        $total_countries = count($this->app_data);
+
+        // create countries index for unique questions
+        $indexes = range(0, $total_countries - 1);
+        shuffle($indexes);
+        $indexes = array_slice($indexes, 0, $total_questions);
+
+        // create array of questions
+        $question_number = 1;
+        foreach($indexes as $index) {
+            $question['question_number'] = $question_number++;
+            $question['country'] = $this->app_data[$index]['country'];
+            $question['correct_answer'] = $this->app_data[$index]['capital'];
+
+            // others answers
+            // array_column, permite extrair todos os dados de uma coluna especifica de um array multidimensional
+            $other_capitals = array_column($this->app_data, 'capital');
+
+            // remove the correct answer from the array of other capitals
+            // array_diff, permite comparar dois arrays e retornar os valores que existem no primeiro array e nao existe no segundo array
+            $other_capitals = array_diff($other_capitals, [$question['correct_answer']]);
+
+            // shuffle the wrong answers
+            shuffle($other_capitals);
+            // array_slice ira buscar desde o indice 0 do array criado e retirar apenas 3 elementos do array
+            $question['wrong_answers'] = array_slice($other_capitals, 0, 3);
+
+            // store answer result
+            $question['correct'] = null;
+
+            // store the questions in the questions array
+            $questions[] = $question;
+        }
+
+        return $questions;
     }
 }
