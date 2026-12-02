@@ -93,7 +93,7 @@ class MainController extends Controller
     public function game(): View {
         $quiz = session('quiz');
         $total_questions = session('total_questions');
-        $current_question = session('current_question') - 1;
+        $current_question = session('current_question');
 
         // prepare answers to show in view
         $answers = $quiz[$current_question]['wrong_answers'];
